@@ -2,3 +2,12 @@ import streamlit as st
 
 st.title("Carbon Capture Technology Assessment Dashboard")
 st.write("Compare pre-combustion, post-combustion, oxy-fuel combustion, and direct air capture technologies.")
+
+methods = {
+    "Pre-combustion": {"capture_rate": 0.90, "cost_low": 30, "cost_high": 60},
+    "Post-combustion": {"capture_rate": 0.90, "cost_low": 50, "cost_high": 90},
+    "Oxy-fuel combustion": {"capture_rate": 0.95, "cost_low": 40, "cost_high": 50},
+    "Direct air capture": {"capture_rate": 0.90, "cost_low": 200, "cost_high": 1000},
+}
+
+st.write(methods)
