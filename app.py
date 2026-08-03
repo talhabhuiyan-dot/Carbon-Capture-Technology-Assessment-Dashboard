@@ -20,3 +20,15 @@ annual_emissions = st.sidebar.number_input(
     step=10000
 )
 st.write("Annual emissions entered:", annual_emissions)
+
+st.subheader("Results")
+
+for name, data in methods.items():
+    captured = annual_emissions * data["capture_rate"]
+    cost_low_total = captured * data["cost_low"]
+    cost_high_total = captured * data["cost_high"]
+
+    st.write(f"**{name}**")
+    st.write(f"CO2 captured: {captured:,.0f} tonnes/year")
+    st.write(f"Estimated annual cost: ${cost_low_total:,.0f} to ${cost_high_total:,.0f}")
+    st.write("---")
