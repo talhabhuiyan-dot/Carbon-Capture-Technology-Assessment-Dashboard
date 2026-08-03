@@ -11,3 +11,12 @@ methods = {
 }
 
 st.write(methods)
+
+st.sidebar.header("Plant Emissions Input")
+annual_emissions = st.sidebar.number_input(
+    "Annual CO2 emissions (tonnes/year)",
+    min_value=0,
+    value=500000,
+    step=10000
+)
+st.write("Annual emissions entered:", annual_emissions)
