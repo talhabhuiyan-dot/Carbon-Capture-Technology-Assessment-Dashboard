@@ -21,14 +21,20 @@ annual_emissions = st.sidebar.number_input(
 )
 st.write("Annual emissions entered:", annual_emissions)
 
+import pandas as pd
+
 st.subheader("Results")
 
+rows = []
 for name, data in methods.items():
     captured = annual_emissions * data["capture_rate"]
     cost_low_total = captured * data["cost_low"]
     cost_high_total = captured * data["cost_high"]
+    rows.append({
+        "Technology": name,
+        "CO2 captured (t/yr)": f"{captured:,.0f}",
+        "Cost range ($/yr)": f"\${cost_low_total:,.0f} - \${cost_high_total:,.0f}"
+    })
 
-    st.write(f"**{name}**")
-    st.write(f"CO2 captured: {captured:,.0f} tonnes/year")
-    st.write(f"Estimated annual cost: \${cost_low_total:,.0f} to \${cost_high_total:,.0f}")
-    st.write("---")
+df = pd.DataFrame(rows)
+st.dataframe(df, use_container_width=True, hide_index=True)
