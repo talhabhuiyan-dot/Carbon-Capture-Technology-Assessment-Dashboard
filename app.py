@@ -131,6 +131,6 @@ st.markdown("---")
 st.caption(
     "Built on findings from independent research into carbon capture and "
     "sustainability in oil refining. Figures are approximate and intended for "
-    "illustrative, educational comparison \u2014 not for investment or engineering "
+    "illustrative, educational comparison — not for investment or engineering "
     "decisions without further site-specific analysis."
- 
+)
