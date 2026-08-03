@@ -39,3 +39,5 @@ for name, data in methods.items():
 df = pd.DataFrame(rows)
 st.dataframe(df, use_container_width=True, hide_index=True)
 
+st.caption("Note: Direct air capture doesn't capture emissions directly from a plant's exhaust — it removes CO2 from ambient air anywhere. Figures here represent an equivalent offset amount, not a direct capture rate from this specific facility.")
+
