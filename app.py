@@ -30,5 +30,5 @@ for name, data in methods.items():
 
     st.write(f"**{name}**")
     st.write(f"CO2 captured: {captured:,.0f} tonnes/year")
-    st.write(f"Estimated annual cost: ${cost_low_total:,.0f} to ${cost_high_total:,.0f}")
+    st.write(f"Estimated annual cost: \${cost_low_total:,.0f} to \${cost_high_total:,.0f}")
     st.write("---")
