@@ -47,4 +47,4 @@ chart_data = pd.DataFrame({
     "Avg Cost ($/tonne)": [(m["cost_low"] + m["cost_high"]) / 2 for m in methods.values()]
 })
 chart_data = chart_data.set_index("Technology")
-st.pie_chart(chart_data)
+st.bar_chart(chart_data)
