@@ -33,7 +33,7 @@ for name, data in methods.items():
     rows.append({
         "Technology": name,
         "CO2 captured (t/yr)": f"{captured:,.0f}",
-        "Cost range ($/yr)": f"\${cost_low_total:,.0f} - \${cost_high_total:,.0f}"
+        "Cost range ($/yr)": f"${cost_low_total:,.0f} - ${cost_high_total:,.0f}"
     })
 
 df = pd.DataFrame(rows)
