@@ -179,19 +179,51 @@ chart_df = df.sort_values("_avg_cost_per_tonne")
 error_plus = chart_df["_high"] - chart_df["_avg_cost_per_tonne"]
 error_minus = chart_df["_avg_cost_per_tonne"] - chart_df["_low"]
 
+BAR_COLORS = ["#1E3A5F", "#2E6F95", "#4FA0B0", "#7FC8A9"]
+max_x = float((chart_df["_high"]).max())
+
 fig = go.Figure()
 fig.add_trace(go.Bar(
     x=chart_df["_avg_cost_per_tonne"],
     y=chart_df["Technology"],
     orientation="h",
-    error_x=dict(type="data", symmetric=False, array=error_plus, arrayminus=error_minus),
-    text=[f"${v:,.0f}" for v in chart_df["_avg_cost_per_tonne"]],
-    textposition="outside",
+    marker=dict(color=BAR_COLORS[: len(chart_df)], line=dict(width=0)),
+    error_x=dict(
+        type="data",
+        symmetric=False,
+        array=error_plus,
+        arrayminus=error_minus,
+        color="rgba(60,60,60,0.55)",
+        thickness=1.5,
+        width=4,
+    ),
+    hovertemplate="<b>%{y}</b><br>Midpoint: $%{x:,.0f}/tonne<extra></extra>",
+    cliponaxis=False,
 ))
+
+# Place value labels past the end of each error bar so they never collide
+# with the bar or the error whiskers.
+label_offset = max_x * 0.03
+for _, r in chart_df.iterrows():
+    fig.add_annotation(
+        x=r["_high"] + label_offset,
+        y=r["Technology"],
+        text=f"${r['_avg_cost_per_tonne']:,.0f}",
+        showarrow=False,
+        font=dict(size=13, color="#333333"),
+        xanchor="left",
+    )
+
 fig.update_layout(
     xaxis_title="Cost per tonne CO2 ($) — midpoint with low/high range",
     yaxis_title="",
-    margin=dict(r=80),
+    xaxis=dict(range=[0, max_x * 1.25], gridcolor="rgba(0,0,0,0.06)"),
+    yaxis=dict(showgrid=False),
+    plot_bgcolor="white",
+    paper_bgcolor="white",
+    margin=dict(l=10, r=100, t=20, b=40),
+    bargap=0.35,
+    font=dict(family="sans-serif", size=13),
 )
 st.plotly_chart(fig, use_container_width=True)
 
