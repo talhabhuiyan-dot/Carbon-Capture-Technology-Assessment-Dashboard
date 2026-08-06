@@ -31,7 +31,7 @@ st.session_state.action_timestamps.append(now)
 
 st.title("Carbon Capture Technology Assessment Dashboard")
 st.write("Compare pre-combustion, post-combustion, oxy-fuel combustion, and direct air capture technologies.")
-st.caption("Cost, capture rate, energy requirement, and scalability figures based on published techno-economic studies — see the Methodology section below for assumptions.")
+st.caption("Cost, capture rate, energy requirement, and scalability figures based on published techno-economic studies — see the [full research write-up](https://medium.com/@talhabhuiyan73/carbon-capture-technologies-rethinking-sustainability-in-oil-refining-9e7a9b008d29) for sources and discussion.")
 
 # ---------------------------------------------------------------------------
 # Reference technology data (anchored at REFERENCE_CAPACITY tonnes/year)
@@ -46,6 +46,7 @@ REFERENCE_CAPACITY = 500_000  # tonnes/year — cost figures below are anchored 
 methods = {
     "Pre-combustion": {
         "capture_rate": 0.90,
+        "capture_rate_in_article": False,
         "cost_low": 30,
         "cost_high": 60,
         "energy_requirement": "~7-11% plant efficiency penalty (steam use in water-gas shift)",
@@ -54,7 +55,8 @@ methods = {
     },
     "Post-combustion": {
         "capture_rate": 0.90,
-        "cost_low": 52,
+        "capture_rate_in_article": False,
+        "cost_low": 50,
         "cost_high": 90,
         "energy_requirement": "~20-30% efficiency penalty (heat for solvent regeneration)",
         "scalability": "Retrofittable to existing plants — most widely deployed",
@@ -62,6 +64,7 @@ methods = {
     },
     "Oxy-fuel combustion": {
         "capture_rate": 0.95,
+        "capture_rate_in_article": True,
         "cost_low": 40,
         "cost_high": 50,
         "energy_requirement": "~9-13% efficiency penalty (air separation unit)",
@@ -70,6 +73,7 @@ methods = {
     },
     "Direct air capture": {
         "capture_rate": 0.90,
+        "capture_rate_in_article": False,
         "cost_low": 200,
         "cost_high": 1000,
         "energy_requirement": "5-15 GJ/tonne captured — very energy intensive",
@@ -82,16 +86,23 @@ with st.expander("Reference data (baseline, before scale/sensitivity adjustment)
     ref_df = pd.DataFrame([
         {
             "Technology": name,
-            "Capture rate": f"{d['capture_rate']:.0%}",
+            "Capture rate": f"{d['capture_rate']:.0%}" + ("" if d["capture_rate_in_article"] else "*"),
             "Baseline cost ($/tonne)": f"${(d['cost_low'] + d['cost_high']) / 2:.0f}",
             "Cost range": f"${d['cost_low']}–${d['cost_high']}",
-            "Energy requirement": d["energy_requirement"],
+            "Energy requirement": d["energy_requirement"] + "*",
             "Scalability": d["scalability"],
         }
         for name, d in methods.items()
     ])
     st.dataframe(ref_df, use_container_width=True, hide_index=True)
-    st.caption(f"Baseline figures anchored at a {REFERENCE_CAPACITY:,} t/yr reference plant, before this session's scale and sensitivity adjustments are applied.")
+    st.caption(
+        f"Baseline figures anchored at a {REFERENCE_CAPACITY:,} t/yr reference plant, before this "
+        f"session's scale and sensitivity adjustments are applied. Cost ranges above are drawn "
+        f"directly from the linked research write-up. "
+        f"*Capture rate and energy requirement figures marked with an asterisk are supplementary "
+        f"values from general literature, not specifically stated in the write-up (oxy-fuel's "
+        f"95%+ capture rate is the one figure the write-up does confirm directly)."
+    )
 
 # ---------------------------------------------------------------------------
 # Sidebar input
@@ -207,7 +218,7 @@ chart_df = df.sort_values("_avg_cost_per_tonne")
 error_plus = chart_df["_high"] - chart_df["_avg_cost_per_tonne"]
 error_minus = chart_df["_avg_cost_per_tonne"] - chart_df["_low"]
 
-BAR_COLOR = "#2E6F95"  # single dominant color — bar length/order carries the meaning, not color variety
+BAR_COLOR = "#0F766E"  # deep teal — single dominant color, thematically fits the sustainability/carbon topic
 max_x = float((chart_df["_high"]).max())
 
 fig = go.Figure()
@@ -275,17 +286,34 @@ st.write(
 with st.expander("Methodology & assumptions"):
     st.markdown(
         """
-**Baseline cost figures** are anchored at a reference plant scale of
-**500,000 tonnes CO2/year**, sourced from published techno-economic studies
-(DOE, IPCC, and peer-reviewed literature — see in-code source notes).
+**Baseline cost figures** for all four technologies are drawn directly from
+the author's own research — see the
+[full write-up on Medium](https://medium.com/@talhabhuiyan73/carbon-capture-technologies-rethinking-sustainability-in-oil-refining-9e7a9b008d29)
+for the complete discussion and source list, including:
+- U.S. Department of Energy (DOE) / NETL — pre-combustion and oxy-fuel cost and process data
+- Romeo, Bolea & Escosa (2008), *Applied Thermal Engineering* — post-combustion amine scrubbing costs
+- Gardarsdottir et al. (2019) — oxy-fuel combustion techno-economic assessment
+- Mission Zero Technologies / ETH Zürich (2024) — direct air capture cost projections
+- Howarth & Jacobson (2021), *Energy Science & Engineering* — lifecycle emissions context for capture-adjacent technologies (e.g. blue hydrogen)
+
+**Capture rate and energy requirement figures** are only partially confirmed
+by the write-up — oxy-fuel combustion's 95%+ capture rate is stated directly
+in the research (driven by its much higher flue-gas CO2 concentration). The
+other capture-rate figures (90% for pre-combustion, post-combustion, and
+direct air capture) and all energy-penalty percentages are supplementary
+values from general literature, included for completeness but not
+specifically sourced in the write-up itself.
+
+Figures are anchored at a reference plant scale of **500,000 tonnes CO2/year**.
 
 **Scale adjustment** uses the chemical-engineering *"six-tenths rule"*
 (cost scales with capacity raised to an exponent, typically 0.6–0.7, rather
 than linearly — larger plants get cheaper per-tonne costs). Exponents used
-here (0.60–0.70 depending on technology) are **illustrative assumptions**,
-not precise published values for each specific technology, and the resulting
-scale factor is clamped to 0.3x–3x of the reference cost to avoid unrealistic
-extremes at very small or very large inputs.
+here (0.60–0.70 depending on technology) are **illustrative assumptions**
+layered on top of the baseline research figures, not published values for
+each specific technology, and the resulting scale factor is clamped to
+0.3x–3x of the reference cost to avoid unrealistic extremes at very small
+or very large inputs.
 
 **Energy sensitivity slider** applies a rough, technology-weighted adjustment
 based on each technology's relative energy-penalty exposure. It is a
@@ -295,8 +323,8 @@ directional stress-test, not a calibrated energy-market model.
 - Does not model capital cost financing, carbon credit/tax incentives, or
   region-specific energy prices
 - Does not account for retrofit vs. new-build cost differences
-- Scale exponents and energy-exposure weights are simplifying assumptions,
-  not technology-specific published figures
+- Scale exponents and energy-exposure weights are simplifying assumptions
+  added on top of the research figures, not technology-specific published values
 
 This tool is intended for **illustrative, educational comparison** — not for
 investment or engineering decisions without further site-specific analysis.
@@ -309,8 +337,8 @@ investment or engineering decisions without further site-specific analysis.
 st.markdown("---")
 st.caption(
     "Built on findings from independent research into carbon capture and "
-    "sustainability in oil refining. Figures are approximate and intended for "
-    "illustrative, educational comparison — not for investment or engineering "
-    "decisions without further site-specific analysis. This app does not "
-    "collect, store, or share any personal data."
+    "sustainability in oil refining ([read the full write-up](https://medium.com/@talhabhuiyan73/carbon-capture-technologies-rethinking-sustainability-in-oil-refining-9e7a9b008d29)). "
+    "Figures are approximate and intended for illustrative, educational comparison — "
+    "not for investment or engineering decisions without further site-specific analysis. "
+    "This app does not collect, store, or share any personal data."
 )
