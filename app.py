@@ -82,27 +82,15 @@ with st.expander("Reference data (baseline, before scale/sensitivity adjustment)
     ref_df = pd.DataFrame([
         {
             "Technology": name,
-            "Capture rate": d["capture_rate"],
-            "Baseline cost ($/tonne)": (d["cost_low"] + d["cost_high"]) / 2,
+            "Capture rate": f"{d['capture_rate']:.0%}",
+            "Baseline cost ($/tonne)": f"${(d['cost_low'] + d['cost_high']) / 2:.0f}",
             "Cost range": f"${d['cost_low']}–${d['cost_high']}",
             "Energy requirement": d["energy_requirement"],
             "Scalability": d["scalability"],
         }
         for name, d in methods.items()
     ])
-    st.dataframe(
-        ref_df,
-        use_container_width=True,
-        hide_index=True,
-        column_config={
-            "Capture rate": st.column_config.ProgressColumn(
-                "Capture rate", min_value=0, max_value=1, format="%.0f%%"
-            ),
-            "Baseline cost ($/tonne)": st.column_config.NumberColumn(
-                "Baseline cost ($/tonne)", format="$%.0f"
-            ),
-        },
-    )
+    st.dataframe(ref_df, use_container_width=True, hide_index=True)
     st.caption(f"Baseline figures anchored at a {REFERENCE_CAPACITY:,} t/yr reference plant, before this session's scale and sensitivity adjustments are applied.")
 
 # ---------------------------------------------------------------------------
