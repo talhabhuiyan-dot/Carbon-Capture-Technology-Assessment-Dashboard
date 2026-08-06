@@ -336,10 +336,8 @@ investment or engineering decisions without further site-specific analysis.
 # ---------------------------------------------------------------------------
 st.markdown("---")
 st.caption(
-    "Built by Talha Bhuiyan — chemical engineering student interested in AI, software "
-    "development, and sustainability. Built on findings from independent research into "
-    "carbon capture and sustainability in oil refining "
-    "([read the full write-up](https://medium.com/@talhabhuiyan73/carbon-capture-technologies-rethinking-sustainability-in-oil-refining-9e7a9b008d29)). "
+    "Built on findings from independent research into carbon capture and "
+    "sustainability in oil refining ([read the full write-up](https://medium.com/@talhabhuiyan73/carbon-capture-technologies-rethinking-sustainability-in-oil-refining-9e7a9b008d29)). "
     "Figures are approximate and intended for illustrative, educational comparison — "
     "not for investment or engineering decisions without further site-specific analysis. "
     "This app does not collect, store, or share any personal data."
