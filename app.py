@@ -218,7 +218,7 @@ chart_df = df.sort_values("_avg_cost_per_tonne")
 error_plus = chart_df["_high"] - chart_df["_avg_cost_per_tonne"]
 error_minus = chart_df["_avg_cost_per_tonne"] - chart_df["_low"]
 
-BAR_COLOR = "#0F766E"  # deep teal — single dominant color, thematically fits the sustainability/carbon topic
+BAR_COLOR = "#000000"  # black — single dominant color
 max_x = float((chart_df["_high"]).max())
 
 fig = go.Figure()
