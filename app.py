@@ -29,26 +29,8 @@ if len(st.session_state.action_timestamps) >= RATE_LIMIT_MAX_ACTIONS:
 
 st.session_state.action_timestamps.append(now)
 
-st.markdown(
-    """
-    <style>
-    .block-container {padding-top: 2rem; padding-bottom: 3rem;}
-    h1 {font-weight: 700; letter-spacing: -0.02em;}
-    h2, h3 {font-weight: 600; letter-spacing: -0.01em;}
-    [data-testid="stMetricValue"] {font-size: 1.6rem; font-weight: 700;}
-    [data-testid="stMetricLabel"] {font-size: 0.85rem; color: #6b7280;}
-    div[data-testid="stExpander"] details summary p {font-weight: 600;}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 st.title("Carbon Capture Technology Assessment Dashboard")
-st.markdown(
-    "<span style='color:#4b5563; font-size:1.05rem;'>Compare pre-combustion, post-combustion, "
-    "oxy-fuel combustion, and direct air capture technologies.</span>",
-    unsafe_allow_html=True,
-)
+st.write("Compare pre-combustion, post-combustion, oxy-fuel combustion, and direct air capture technologies.")
 st.caption("Cost, capture rate, energy requirement, and scalability figures based on published techno-economic studies — see the Methodology section below for assumptions.")
 
 # ---------------------------------------------------------------------------
@@ -237,7 +219,7 @@ chart_df = df.sort_values("_avg_cost_per_tonne")
 error_plus = chart_df["_high"] - chart_df["_avg_cost_per_tonne"]
 error_minus = chart_df["_avg_cost_per_tonne"] - chart_df["_low"]
 
-BAR_COLORS = ["#1E3A5F", "#2E6F95", "#4FA0B0", "#7FC8A9"]
+BAR_COLOR = "#2E6F95"  # single dominant color — bar length/order carries the meaning, not color variety
 max_x = float((chart_df["_high"]).max())
 
 fig = go.Figure()
@@ -245,7 +227,7 @@ fig.add_trace(go.Bar(
     x=chart_df["_avg_cost_per_tonne"],
     y=chart_df["Technology"],
     orientation="h",
-    marker=dict(color=BAR_COLORS[: len(chart_df)], line=dict(width=0)),
+    marker=dict(color=BAR_COLOR, line=dict(width=0)),
     error_x=dict(
         type="data",
         symmetric=False,
@@ -291,30 +273,12 @@ st.plotly_chart(fig, use_container_width=True)
 st.subheader("Suggested Technology")
 
 best = df.loc[df["_avg_cost_per_tonne"].idxmin()]
-st.markdown(
-    f"""
-    <div style="
-        border-left: 4px solid #2E6F95;
-        background-color: #F3F7FA;
-        padding: 1rem 1.25rem;
-        border-radius: 6px;
-        margin-bottom: 0.5rem;
-    ">
-        <div style="font-size:0.8rem; color:#2E6F95; font-weight:600; text-transform:uppercase; letter-spacing:0.03em;">
-            Recommended at this scale
-        </div>
-        <div style="font-size:1.3rem; font-weight:700; color:#1E3A5F; margin:0.2rem 0 0.4rem 0;">
-            {best['Technology']} — ${best['_avg_cost_per_tonne']:,.0f}/tonne
-        </div>
-        <div style="font-size:0.92rem; color:#4b5563; line-height:1.5;">
-            At {annual_emissions:,.0f} t/yr with the current sensitivity setting, this technology shows
-            the lowest scale-and-sensitivity-adjusted average cost per tonne CO2. This remains a
-            simplified, cost-only comparison — real technology selection also depends on plant type,
-            retrofit feasibility, energy availability, and site-specific factors not captured here.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+st.markdown(f"**{best['Technology']}** — ${best['_avg_cost_per_tonne']:,.0f}/tonne")
+st.write(
+    f"At {annual_emissions:,.0f} t/yr with the current sensitivity setting, this technology shows "
+    f"the lowest scale-and-sensitivity-adjusted average cost per tonne CO2. This remains a "
+    f"simplified, cost-only comparison — real technology selection also depends on plant type, "
+    f"retrofit feasibility, energy availability, and site-specific factors not captured here."
 )
 
 # ---------------------------------------------------------------------------
