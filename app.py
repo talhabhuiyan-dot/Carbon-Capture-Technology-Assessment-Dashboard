@@ -29,8 +29,26 @@ if len(st.session_state.action_timestamps) >= RATE_LIMIT_MAX_ACTIONS:
 
 st.session_state.action_timestamps.append(now)
 
+st.markdown(
+    """
+    <style>
+    .block-container {padding-top: 2rem; padding-bottom: 3rem;}
+    h1 {font-weight: 700; letter-spacing: -0.02em;}
+    h2, h3 {font-weight: 600; letter-spacing: -0.01em;}
+    [data-testid="stMetricValue"] {font-size: 1.6rem; font-weight: 700;}
+    [data-testid="stMetricLabel"] {font-size: 0.85rem; color: #6b7280;}
+    div[data-testid="stExpander"] details summary p {font-weight: 600;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("Carbon Capture Technology Assessment Dashboard")
-st.write("Compare pre-combustion, post-combustion, oxy-fuel combustion, and direct air capture technologies.")
+st.markdown(
+    "<span style='color:#4b5563; font-size:1.05rem;'>Compare pre-combustion, post-combustion, "
+    "oxy-fuel combustion, and direct air capture technologies.</span>",
+    unsafe_allow_html=True,
+)
 st.caption("Cost, capture rate, energy requirement, and scalability figures based on published techno-economic studies — see the Methodology section below for assumptions.")
 
 # ---------------------------------------------------------------------------
@@ -78,8 +96,32 @@ methods = {
     },
 }
 
-with st.expander("View raw technology data"):
-    st.write(methods)
+with st.expander("Reference data (baseline, before scale/sensitivity adjustment)"):
+    ref_df = pd.DataFrame([
+        {
+            "Technology": name,
+            "Capture rate": d["capture_rate"],
+            "Baseline cost ($/tonne)": (d["cost_low"] + d["cost_high"]) / 2,
+            "Cost range": f"${d['cost_low']}–${d['cost_high']}",
+            "Energy requirement": d["energy_requirement"],
+            "Scalability": d["scalability"],
+        }
+        for name, d in methods.items()
+    ])
+    st.dataframe(
+        ref_df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Capture rate": st.column_config.ProgressColumn(
+                "Capture rate", min_value=0, max_value=1, format="%.0f%%"
+            ),
+            "Baseline cost ($/tonne)": st.column_config.NumberColumn(
+                "Baseline cost ($/tonne)", format="$%.0f"
+            ),
+        },
+    )
+    st.caption(f"Baseline figures anchored at a {REFERENCE_CAPACITY:,} t/yr reference plant, before this session's scale and sensitivity adjustments are applied.")
 
 # ---------------------------------------------------------------------------
 # Sidebar input
@@ -147,11 +189,9 @@ for name, data in methods.items():
 
     rows.append({
         "Technology": name,
-        "CO2 captured (t/yr)": f"{captured:,.0f}",
-        "Cost range ($/tonne)": f"${adj_cost_low:,.0f} - ${adj_cost_high:,.0f}",
-        "Cost range ($/yr)": f"${cost_low_total:,.0f} - ${cost_high_total:,.0f}",
-        "Energy requirement": data["energy_requirement"],
-        "Scalability": data["scalability"],
+        "CO2 captured (t/yr)": captured,
+        "Cost/tonne": avg_cost_per_tonne,
+        "Annual cost range": f"${cost_low_total:,.0f} – ${cost_high_total:,.0f}",
         "_avg_cost_per_tonne": avg_cost_per_tonne,
         "_low": adj_cost_low,
         "_high": adj_cost_high,
@@ -159,8 +199,26 @@ for name, data in methods.items():
     })
 
 df = pd.DataFrame(rows)
+
+best_preview = df.loc[df["_avg_cost_per_tonne"].idxmin()]
+kpi1, kpi2, kpi3 = st.columns(3)
+kpi1.metric("Lowest-cost option", best_preview["Technology"])
+kpi2.metric("Best cost/tonne", f"${best_preview['_avg_cost_per_tonne']:,.0f}")
+kpi3.metric("Plant scale", f"{annual_emissions:,.0f} t/yr")
+
+st.write("")
+
 display_df = df.drop(columns=["_avg_cost_per_tonne", "_low", "_high", "_captured_raw"])
-st.dataframe(display_df, use_container_width=True, hide_index=True)
+st.dataframe(
+    display_df,
+    use_container_width=True,
+    hide_index=True,
+    column_config={
+        "CO2 captured (t/yr)": st.column_config.NumberColumn("CO2 captured (t/yr)", format="%.0f"),
+        "Cost/tonne": st.column_config.NumberColumn("Cost/tonne", format="$%.0f"),
+    },
+)
+st.caption("Energy requirement and scalability notes for each technology are in the reference table above.")
 
 st.caption(
     "Note: Direct air capture doesn't capture emissions directly from a plant's "
@@ -233,13 +291,30 @@ st.plotly_chart(fig, use_container_width=True)
 st.subheader("Suggested Technology")
 
 best = df.loc[df["_avg_cost_per_tonne"].idxmin()]
-st.success(
-    f"At {annual_emissions:,.0f} t/yr with the current sensitivity setting, "
-    f"**{best['Technology']}** shows the lowest scale-and-sensitivity-adjusted "
-    f"average cost per tonne CO2. This remains a simplified, cost-only "
-    f"comparison — real technology selection also depends on plant type, "
-    f"retrofit feasibility, energy availability, and site-specific factors "
-    f"not captured here."
+st.markdown(
+    f"""
+    <div style="
+        border-left: 4px solid #2E6F95;
+        background-color: #F3F7FA;
+        padding: 1rem 1.25rem;
+        border-radius: 6px;
+        margin-bottom: 0.5rem;
+    ">
+        <div style="font-size:0.8rem; color:#2E6F95; font-weight:600; text-transform:uppercase; letter-spacing:0.03em;">
+            Recommended at this scale
+        </div>
+        <div style="font-size:1.3rem; font-weight:700; color:#1E3A5F; margin:0.2rem 0 0.4rem 0;">
+            {best['Technology']} — ${best['_avg_cost_per_tonne']:,.0f}/tonne
+        </div>
+        <div style="font-size:0.92rem; color:#4b5563; line-height:1.5;">
+            At {annual_emissions:,.0f} t/yr with the current sensitivity setting, this technology shows
+            the lowest scale-and-sensitivity-adjusted average cost per tonne CO2. This remains a
+            simplified, cost-only comparison — real technology selection also depends on plant type,
+            retrofit feasibility, energy availability, and site-specific factors not captured here.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 # ---------------------------------------------------------------------------
