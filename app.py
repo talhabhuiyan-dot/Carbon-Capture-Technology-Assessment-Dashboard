@@ -286,48 +286,38 @@ st.write(
 with st.expander("Methodology & assumptions"):
     st.markdown(
         """
-**Baseline cost figures** for all four technologies are drawn directly from
-the author's own research — see the
-[full write-up on Medium](https://medium.com/@talhabhuiyan73/carbon-capture-technologies-rethinking-sustainability-in-oil-refining-9e7a9b008d29)
-for the complete discussion and source list, including:
-- U.S. Department of Energy (DOE) / NETL — pre-combustion and oxy-fuel cost and process data
-- Romeo, Bolea & Escosa (2008), *Applied Thermal Engineering* — post-combustion amine scrubbing costs
-- Gardarsdottir et al. (2019) — oxy-fuel combustion techno-economic assessment
-- Mission Zero Technologies / ETH Zürich (2024) — direct air capture cost projections
-- Howarth & Jacobson (2021), *Energy Science & Engineering* — lifecycle emissions context for capture-adjacent technologies (e.g. blue hydrogen)
+The baseline cost figures for all four technologies come from research I did
+myself — see the [full write-up on Medium](https://medium.com/@talhabhuiyan73/carbon-capture-technologies-rethinking-sustainability-in-oil-refining-9e7a9b008d29)
+for the full discussion. Sources cited there include DOE/NETL (pre-combustion
+and oxy-fuel cost data), Romeo, Bolea & Escosa (2008) for post-combustion
+amine scrubbing costs, Gardarsdottir et al. (2019) for oxy-fuel techno-
+economics, and Mission Zero Technologies / ETH Zürich (2024) for direct air
+capture cost projections. They're anchored at a reference plant scale of
+500,000 tonnes CO2/year.
 
-**Capture rate and energy requirement figures** are only partially confirmed
-by the write-up — oxy-fuel combustion's 95%+ capture rate is stated directly
-in the research (driven by its much higher flue-gas CO2 concentration). The
-other capture-rate figures (90% for pre-combustion, post-combustion, and
-direct air capture) and all energy-penalty percentages are supplementary
-values from general literature, included for completeness but not
-specifically sourced in the write-up itself.
+Not everything in the app comes from that write-up, though. Oxy-fuel
+combustion's 95%+ capture rate is stated directly in it — a result of its
+much higher flue-gas CO2 concentration. The other capture rates (90% for
+pre-combustion, post-combustion, and direct air capture) and all the
+energy-penalty percentages are supplementary figures from general
+literature, not something I specifically sourced in the write-up.
 
-Figures are anchored at a reference plant scale of **500,000 tonnes CO2/year**.
+Costs scale with plant size using the "six-tenths rule," a common
+chemical-engineering heuristic where cost scales with capacity raised to an
+exponent (typically 0.6–0.7) rather than linearly — bigger plants get
+cheaper per-tonne costs. The exponents I used (0.60–0.70 depending on
+technology) are illustrative, not published per-technology values, and I've
+clamped the resulting scale factor to 0.3x–3x of the reference cost so it
+doesn't run away at very small or very large inputs.
 
-**Scale adjustment** uses the chemical-engineering *"six-tenths rule"*
-(cost scales with capacity raised to an exponent, typically 0.6–0.7, rather
-than linearly — larger plants get cheaper per-tonne costs). Exponents used
-here (0.60–0.70 depending on technology) are **illustrative assumptions**
-layered on top of the baseline research figures, not published values for
-each specific technology, and the resulting scale factor is clamped to
-0.3x–3x of the reference cost to avoid unrealistic extremes at very small
-or very large inputs.
+The energy sensitivity slider is a rough, technology-weighted stress test
+based on each technology's relative energy-penalty exposure — not a
+calibrated energy-market model.
 
-**Energy sensitivity slider** applies a rough, technology-weighted adjustment
-based on each technology's relative energy-penalty exposure. It is a
-directional stress-test, not a calibrated energy-market model.
-
-**Known limitations:**
-- Does not model capital cost financing, carbon credit/tax incentives, or
-  region-specific energy prices
-- Does not account for retrofit vs. new-build cost differences
-- Scale exponents and energy-exposure weights are simplifying assumptions
-  added on top of the research figures, not technology-specific published values
-
-This tool is intended for **illustrative, educational comparison** — not for
-investment or engineering decisions without further site-specific analysis.
+This doesn't model financing, carbon credits or tax incentives, regional
+energy prices, or retrofit vs. new-build cost differences. It's meant for
+illustrative, educational comparison, not investment or engineering
+decisions without further site-specific analysis.
         """
     )
 
